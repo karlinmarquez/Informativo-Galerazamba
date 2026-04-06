@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informativo Galerazamba</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef1f5}
+header{background:linear-gradient(90deg,#0b3d91,#1c6ed5);color:white;padding:30px;text-align:center}
+header h1{margin:10px 0 0 0;font-size:34px}
+.logo{display:flex;justify-content:center;align-items:center;gap:10px}
+.logo svg{width:60px;height:60px}
+nav{background:#111;padding:12px;text-align:center;position:sticky;top:0;z-index:1000}
+nav a{color:white;margin:0 12px;text-decoration:none;font-weight:bold}
+nav a:hover{color:#4da3ff}
+.container{max-width:1200px;margin:auto}
+section{padding:25px;margin:25px auto;background:white;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.card{background:#fafafa;padding:15px;border-radius:8px;border:1px solid #ddd}
+.card img{width:100%;border-radius:6px}
+.card h3{margin-top:10px}
+footer{background:#111;color:white;text-align:center;padding:20px;margin-top:30px}
+.social a{margin:10px;font-size:22px;color:#0b3d91}
+.social a:hover{color:#1c6ed5}
+input,textarea,select{width:100%;padding:10px;margin-top:8px;margin-bottom:15px;border:1px solid #ccc;border-radius:6px}
+button{padding:10px 18px;background:#0b3d91;color:white;border:none;border-radius:6px;cursor:pointer}
+button:hover{background:#1c6ed5}
+.share i{margin-right:10px;cursor:pointer}
+.search{max-width:400px;margin:auto;margin-top:10px}
+.counter{font-size:14px;margin-top:10px}
+.gallery img{width:100%;border-radius:8px}
+.admin-panel{display:none;background:#f4f6fb;border:1px solid #ccc}
+.stat-box{background:#fafafa;border:1px solid #ddd;padding:10px;border-radius:6px;text-align:center}
+@media(max-width:600px){
+header h1{font-size:24px}
+nav a{display:block;margin:8px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<circle cx="50" cy="50" r="48" fill="#ffffff" stroke="#0b3d91" stroke-width="4"/>
+<path d="M25 65 L25 30 L75 30 L75 65 Z" fill="#1c6ed5"/>
+<line x1="30" y1="40" x2="70" y2="40" stroke="white" stroke-width="3"/>
+<line x1="30" y1="48" x2="70" y2="48" stroke="white" stroke-width="3"/>
+<line x1="30" y1="56" x2="55" y2="56" stroke="white" stroke-width="3"/>
+</svg>
+</div>
+<h1>INFORMATIVO GALERAZAMBA</h1>
+<p>Noticias de la comunidad, el departamento y el país</p>
+
+<div class="search">
+<input type="text" placeholder="Buscar noticias..." onkeyup="buscarNoticias(this.value)">
+</div>
+
+<div class="counter">Visitas al portal: <span id="contador"></span></div>
+</header>
+
+<nav>
+<a href="#destacadas">Destacadas</a>
+<a href="#noticias">Noticias</a>
+<a href="#galeria">Galería</a>
+<a href="#publicar">Enviar Noticia</a>
+<a href="#admin">Administrador</a>
+<a href="#contacto">Contacto</a>
+</nav>
+
+<div class="container">
+
+<section id="estadisticas">
+<h2>📊 Estadísticas del portal</h2>
+<div class="grid">
+<div class="stat-box">Noticias publicadas<br><strong id="totalNoticias"></strong></div>
+<div class="stat-box">Visitas al portal<br><strong id="contador2"></strong></div>
+</div>
+</section>
+
+<section id="destacadas">
+<h2>⭐ Noticias Destacadas</h2>
+<div id="destacadasGrid" class="grid"></div>
+</section>
+
+<section id="noticias">
+<h2>📰 Últimas Noticias</h2>
+<div id="noticiasGrid" class="grid"></div>
+</section>
+
+<section id="galeria">
+<h2>📸 Galería de Fotos</h2>
+<input type="file" accept="image/*" onchange="agregarFoto(event)">
+<div id="galeriaGrid" class="grid gallery"></div>
+</section>
+
+<section id="publicar">
+<h2>📩 Enviar una noticia</h2>
+<form onsubmit="publicarNoticia(event)">
+
+<label>Título</label>
+<input type="text" id="titulo" required>
+
+<label>Categoría</label>
+<select id="categoria">
+<option>Actualidad</option>
+<option>Deporte</option>
+<option>Sucesos</option>
+<option>Educación</option>
+<option>Política</option>
+</select>
+
+<label>Contenido</label>
+<textarea id="contenido" rows="5" required></textarea>
+
+<label>Correo del autor</label>
+<input type="email" id="correo" required>
+
+<label>
+<input type="checkbox" id="destacada"> Noticia destacada
+</label>
+
+<button type="submit">Enviar noticia</button>
+
+</form>
+
+<br>
+<button onclick="enviarWhatsApp()"><i class="fab fa-whatsapp"></i> Enviar noticia por WhatsApp</button>
+
+<div id="preview"></div>
+</section>
+
+<section id="admin" class="admin-panel">
+<h2>🔐 Panel de Administrador</h2>
+
+<label>Usuario</label>
+<input type="text" id="adminUser">
+
+<label>Contraseña</label>
+<input type="password" id="adminPass">
+
+<button onclick="loginAdmin()">Ingresar</button>
+
+<div id="adminArea" style="display:none">
+<h3>Gestión de noticias</h3>
+<button onclick="borrarNoticias()">Eliminar todas las noticias</button>
+</div>
+
+</section>
+
+<section id="contacto">
+<h2>📩 Contacto</h2>
+<form>
+<input type="text" placeholder="Nombre" required>
+<input type="email" placeholder="Correo" required>
+<textarea placeholder="Mensaje"></textarea>
+<button>Enviar</button>
+</form>
+</section>
+
+<section class="social">
+<h2>🌐 Redes Sociales</h2>
+<a href="https://facebook.com" target="_blank"><i class="fab fa-facebook"></i></a>
+<a href="https://wa.me" target="_blank"><i class="fab fa-whatsapp"></i></a>
+<a href="https://instagram.com" target="_blank"><i class="fab fa-instagram"></i></a>
+</section>
+
+</div>
+
+<footer>
+<p>© 2026 Informativo Galerazamba | Portal digital comunitario</p>
+</footer>
+
+<script>
+
+// VISITAS
+let visitas=localStorage.getItem('visitas')||0;
+visitas++;
+localStorage.setItem('visitas',visitas);
+document.getElementById('contador').innerText=visitas;
+document.getElementById('contador2').innerText=visitas;
+
+// PUBLICAR NOTICIA
+function publicarNoticia(e){
+ e.preventDefault();
+
+ let noticia={
+ titulo:titulo.value,
+ categoria:categoria.value,
+ contenido:contenido.value,
+ correo:correo.value,
+ destacada:destacada.checked
+ };
+
+ let noticias=JSON.parse(localStorage.getItem('noticias')||"[]");
+ noticias.unshift(noticia);
+
+ localStorage.setItem('noticias',JSON.stringify(noticias));
+
+ mostrarNoticias();
+
+ preview.innerHTML="Noticia enviada correctamente";
+
+ notificar("Nueva noticia enviada");
+
+ e.target.reset();
+}
+
+// MOSTRAR NOTICIAS
+function mostrarNoticias(){
+
+ let noticias=JSON.parse(localStorage.getItem('noticias')||"[]");
+
+ noticiasGrid.innerHTML="";
+ destacadasGrid.innerHTML="";
+
+ totalNoticias.innerText=noticias.length;
+
+ noticias.forEach(n=>{
+
+ let card=`<div class="card">
+ <h3>${n.titulo}</h3>
+ <small>${n.categoria}</small>
+ <p>${n.contenido}</p>
+ 
+ <div class="share">
+ <i class="fab fa-facebook" onclick="compartir('facebook','${n.titulo}')"></i>
+ <i class="fab fa-whatsapp" onclick="compartir('whatsapp','${n.titulo}')"></i>
+ </div>
+ 
+ </div>`;
+
+ noticiasGrid.innerHTML+=card;
+
+ if(n.destacada){
+ destacadasGrid.innerHTML+=card;
+ }
+
+ });
+}
+
+// BUSCADOR
+function buscarNoticias(texto){
+ let cards=document.querySelectorAll('.card');
+ texto=texto.toLowerCase();
+
+ cards.forEach(c=>{
+ c.style.display=c.innerText.toLowerCase().includes(texto)?'block':'none';
+ });
+}
+
+// COMPARTIR
+function compartir(red,titulo){
+ let url=encodeURIComponent(location.href);
+ let texto=encodeURIComponent(titulo);
+
+ if(red==='facebook'){
+ window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`);
+ }
+
+ if(red==='whatsapp'){
+ window.open(`https://wa.me/?text=${texto}%20${url}`);
+ }
+}
+
+// GALERIA
+function agregarFoto(e){
+ let file=e.target.files[0];
+ let reader=new FileReader();
+ reader.onload=function(){
+ galeriaGrid.innerHTML+=`<img src="${reader.result}">`;
+ }
+ reader.readAsDataURL(file);
+}
+
+// WHATSAPP ENVIO
+function enviarWhatsApp(){
+ let text=`Noticia para Informativo Galerazamba`;
+ window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
+}
+
+// ADMIN LOGIN
+function loginAdmin(){
+ if(adminUser.value==='admin' && adminPass.value==='1234'){
+ adminArea.style.display='block';
+ alert('Bienvenido administrador');
+ }
+ else{
+ alert('Acceso incorrecto');
+ }
+}
+
+// BORRAR
+function borrarNoticias(){
+ localStorage.removeItem('noticias');
+ mostrarNoticias();
+}
+
+// NOTIFICACIONES
+function notificar(texto){
+ if(Notification.permission==='granted'){
+ new Notification(texto);
+ }
+ else if(Notification.permission!=='denied'){
+ Notification.requestPermission().then(p=>{
+ if(p==='granted') new Notification(texto);
+ });
+ }
+}
+
+mostrarNoticias();
+
+</script>
+
+</body>
+</html>
